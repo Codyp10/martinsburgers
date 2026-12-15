@@ -7,7 +7,11 @@
   <meta name="description" content="Recruit the Martinsburgers, ring the bell and save the last plate of cookies in this church tower defense game.">
   <title>The Martinsburgers — Tower Defense</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css">
+  <style>
+    html{background:#14213e;color:#fff3cd}
+    .loading{display:grid;place-items:center;height:95vh;font:700 20px system-ui,sans-serif}
+  </style>
+  <!-- Game stylesheet -->
 </head>
 <body>
   <main id="app"><div class="loading">Setting out the cookies…</div></main>
@@ -15,8 +19,20 @@
   <div id="notice" role="status" aria-live="polite"></div>
   <noscript>This game needs JavaScript turned on.</noscript>
   <script type="module">
-    if (location.protocol === 'file:') location.replace('./dist/The%20Martinsburgers.html');
-    else import('./src/main.js');
+    if (location.protocol === 'file:') {
+      location.replace('./dist/The%20Martinsburgers.html');
+    } else {
+      // The portable game contains its own fonts and styles.
+      const sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = './styles.css';
+      const failed = () => {
+        document.querySelector('#app').textContent = 'Couldn’t load the game. Please reload.';
+      };
+      sheet.onload = () => import('./src/main.js').catch(failed);
+      sheet.onerror = failed;
+      document.head.append(sheet);
+    }
   </script>
 </body>
 </html>

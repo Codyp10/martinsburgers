@@ -70,11 +70,11 @@ Progress belongs to the current browser and location. A local server, another br
 | --- | --- |
 | `npm test` | Simulation, economy, timing, unlocks, trophies, save validation and winning routes |
 | `npm run balance` | Deterministic team strategies on the campaign |
-| `npm run test:layout` | Inspect seven screens at 36 viewport sizes in installed Chrome |
+| `npm run test:layout` | Inspect eight screens at 36 viewport sizes in installed Chrome, including wave 100 |
 | `npm run test:browser` | Build, real inputs, offline launch, saves, retries and a 145-wave Classic replay in installed Chrome |
 | `MODE=committee PHONE=1 PORTABLE=1 npm run test:browser` | Replay the harder setting on the portable build at a phone viewport |
 
-The browser checks use `playwright-core` with a temporary profile. To run WebKit, use `npx playwright-core install webkit` followed by `ENGINE=webkit npm run test:browser`. Set `SMOKE_ONLY=1` for interaction checks or `REPLAY_ONLY=1` for a campaign and fair replay. Set `PREVIEWS=1` on the default run to refresh the five screenshots above.
+The browser checks use `playwright-core` with a temporary profile. For WebKit, run `npx playwright-core install webkit`, then `ENGINE=webkit npm run test:browser` or `ENGINE=webkit npm run test:layout`. Use `PHONE=1 DPR=3` to replay at a high-density phone viewport. Set `SMOKE_ONLY=1` for interaction checks or `REPLAY_ONLY=1` for a campaign and fair replay. Set `PREVIEWS=1` on the default run to refresh the five screenshots above.
 
 - [Maps](src/maps.js), [waves](src/waves.js) and [crew, guests and perks](src/roster.js) hold the game data.
 - [Simulation](src/engine.js) advances at 30 steps per simulated second. [Rendering](src/board.js), [audio](src/audio.js) and [input](src/main.js) consume it.

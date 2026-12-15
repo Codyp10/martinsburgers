@@ -24,7 +24,9 @@ const selector = action => '[data-act="'+action+'"]';
 
 async function pageFor(touch = false, portable = false) {
   const page=await browser.newPage({
-    viewport:touch ? {width:390,height:844} : {width:1366,height:768},offline:portable && engine!=='webkit', hasTouch:touch,
+    viewport:touch ? {width:390,height:844} : {width:1366,height:768},
+    deviceScaleFactor:touch ? Number(process.env.DPR || 1) : 1,
+    offline:portable && engine!=='webkit', hasTouch:touch, isMobile:touch,
   });
   // WebKit's offline emulation rejects file: navigations too. Reject all
   // network requests separately in that engine, including on the first load.
@@ -58,6 +60,8 @@ async function interact(touch,portable) {
   const {page,press,go,capture,text}=await pageFor(touch,portable);
   const device=touch?'phone':'desktop';
   await go();
+  const imageRef = await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--art-crew'));
+  assert.ok(imageRef.length>0 && imageRef.length<512,'keep image payloads out of live CSS updates');
   await capture(device+'-title');
   await press('settings');
   for (const name of ['music','damage','auto','motion','music','auto']) await press('toggle:'+name);

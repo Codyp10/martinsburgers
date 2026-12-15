@@ -2,7 +2,7 @@
 // widths one pixel either side of square. Also exercise the file: redirect.
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 
 const sizes=[
   '320x568','375x667','360x780','390x844','430x932','412x732','768x1024','820x1180',
@@ -14,7 +14,7 @@ const sizes=[
 
 function inspectLayout() {
   const root = document.querySelector('dialog[open]') || document;
-  const samples = root.querySelectorAll('button,.badge,.battle,.stage-grid,.stage-select,.arena,.paper,.home nav,.main-menu h1,.callout,.unit-name,.unit-panel,.unit-info,.shop-main,.wave-bar,.hud,.shop,#inspector,.paper h2,.field,.entry');
+  const samples = root.querySelectorAll('button,.resource,.wave-meter,.badge,.battle,.stage-grid,.stage-select,.arena,.paper,.home nav,.main-menu h1,.callout,.unit-name,.unit-panel,.unit-info,.shop-main,.wave-bar,.hud,.shop,#inspector,.paper h2,.field,.entry');
   const errors=[];
   for (const n of samples) {
     if (!n.offsetWidth || n.matches('.pad-hit')) continue;
@@ -24,6 +24,11 @@ function inspectLayout() {
     if (n.scrollWidth>n.clientWidth+2 && !n.matches('.play,.recruit,.stage-card')) errors.push(id+' horizontal overflow');
     const fixedHeight='.unit-name,.unit-panel,.shop,.stage-select,.hud,.wave-bar,#inspector,.shop-main,.recruit,.level-option';
     if (n.matches(fixedHeight) && n.scrollHeight>n.clientHeight+2) errors.push(id+' vertical overflow');
+    if(n.matches('.wave-meter')) {
+      const label=n.firstElementChild;
+      const bounds=label.getBoundingClientRect();
+      if (bounds.right>r.right+1 || bounds.height>parseFloat(getComputedStyle(label).fontSize)*1.45) errors.push('wave number wraps or overflows');
+    }
     const interactive='.home button,.wave-bar button,.hud button,.recruit,.shop-head button,.stage-card,.scene-head button';
     if (n.matches(interactive)) {
       if (r.top<-2 || r.bottom>innerHeight+2) errors.push(id+' outside viewport');
@@ -34,11 +39,15 @@ function inspectLayout() {
   return errors;
 }
 
-const browser = await chromium.launch({channel:'chrome',headless:true});
+const useWebKit = process.env.ENGINE === 'webkit';
+const browser = useWebKit ? await webkit.launch({headless:true}) :
+  await chromium.launch({channel:'chrome',headless:true});
 try {
-  const page = await browser.newPage({offline:true});
+  const page = await browser.newPage({offline:!useWebKit});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  if (useWebKit) await page.route(/^https?:/,route=>route.abort());
+  page.on('requestfailed',req=>errors.push('Load failed '+req.url().slice(0,80)));
   await page.goto(pathToFileURL('index.html').href);
   await page.locator('.home').waitFor();
   assert.match(page.url(),/dist\/The%20Martinsburgers\.html$/);
@@ -68,6 +77,15 @@ try {
   await check('placement','pick:handout');
   await check('upgrades','spot:1','spot:1');
   await check('continue','cancel','pause','leave','home');
+  // A triple-digit wave, a large unspent balance and 1.5× all need room.
+  // Test the real fair HUD with the widest labels, independent of combat.
+  await run('maps','stage:ludicrous','speed');
+  await page.evaluate(()=>{
+    document.querySelector('#wave-id').textContent='100';
+    document.querySelector('#spirit').textContent='28888';
+    document.querySelector('#scout strong').textContent='The final hour';
+  });
+  await check('fair finale');
   assert.deepEqual(errors,[]);
   console.log('PASS responsive layout and offline entry');
 } finally {

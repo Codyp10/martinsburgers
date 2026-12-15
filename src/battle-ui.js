@@ -20,8 +20,8 @@ export function battle(s, settings) {
         <div class="resource spirit" title="Spend Spirit on recruits and upgrades">
           ${token('heart')}<div><small>Spirit</small><b id="spirit">${s.spirit}</b></div>
         </div>
-        <button class="wave-meter" data-act="scout" aria-label="Scout the wave">
-          <span>${icon('flag')} Wave <b id="wave-id">${s.wave+1}</b><span> / ${WAVES[s.map].length}</span></span>
+        <button class="wave-meter${WAVES[s.map].length >= 100 ? ' marathon' : ''}" data-act="scout" aria-label="Scout the wave">
+          <span>${icon('flag')} <span class="wave-word">Wave </span><b id="wave-id">${s.wave+1}</b><span class="wave-total"> / ${WAVES[s.map].length}</span></span>
           <span class="meter"><i id="progress"></i></span>
         </button>
         <div class="hud-actions">

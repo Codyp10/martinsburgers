@@ -28,7 +28,7 @@ for (const [sheet, keys] of Object.entries({
   });
 }
 
-// The portable build supplies the same resources as data URLs.
+// The portable build supplies the same resources as short, local object URLs.
 export const asset = name => globalThis.MBG_ASSETS?.[name] || './assets/game/' + name + '.webp';
 export const art = name => images[name];
 
