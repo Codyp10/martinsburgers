@@ -10,14 +10,14 @@ A church tower defense game about ten volunteers, one plate of cookies and a ver
 
 **From a fresh clone**, run `npm start` with Node.js 20 or newer, then visit [the local game](http://127.0.0.1:8765/). The server uses Node’s built-in modules and listens on the loopback address. Set `PORT` to use a different port.
 
-**To build a new portable copy**, run the following from the repository root.
+**To build the website and a new portable copy**, run the following from the repository root.
 
 ```sh
 npm ci
 npm run build
 ```
 
-The build output is ignored by Git. The source also works on a static host that serves `index.html`, `styles.css`, `favicon.svg`, `src/` and `assets/` together. All game resources are local.
+Vercel runs `npm run build` and serves `dist/site/` as configured in [vercel.json](vercel.json). Its `index.html` loads the bundled game, stylesheet, artwork and fonts from the same site. Other static hosts can serve this directory too. The separate `dist/The Martinsburgers.html` includes all resources for offline play. Both outputs are ignored by Git.
 
 ## Save the cookies
 
@@ -71,7 +71,8 @@ Progress belongs to the current browser and location. A local server, another br
 | `npm test` | Simulation, economy, timing, unlocks, trophies, save validation and winning routes |
 | `npm run balance` | Deterministic team strategies on the campaign |
 | `npm run test:layout` | Inspect eight screens at 36 viewport sizes in installed Chrome, including wave 100 |
-| `npm run test:browser` | Build, real inputs, offline launch, saves, retries and a 145-wave Classic replay in installed Chrome |
+| `npm run test:browser` | Test the Vercel output and offline copy, including inputs, saves, retries and a 145-wave Classic replay in installed Chrome |
+| `SOURCE=1 npm run test:browser` | Run the same checks against the development server and offline copy |
 | `MODE=committee PHONE=1 PORTABLE=1 npm run test:browser` | Replay the harder setting on the portable build at a phone viewport |
 
 The browser checks use `playwright-core` with a temporary profile. For WebKit, run `npx playwright-core install webkit`, then `ENGINE=webkit npm run test:browser` or `ENGINE=webkit npm run test:layout`. Use `PHONE=1 DPR=3` to replay at a high-density phone viewport. Set `SMOKE_ONLY=1` for interaction checks or `REPLAY_ONLY=1` for a campaign and fair replay. Set `PREVIEWS=1` on the default run to refresh the five screenshots above.

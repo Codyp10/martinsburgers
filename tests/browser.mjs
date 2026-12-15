@@ -2,7 +2,7 @@
 // never game state. All orders go through the same DOM controls as a person.
 import { chromium, webkit } from 'playwright-core';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
 import { serve } from '../scripts/serve.mjs';
@@ -13,7 +13,12 @@ const engine = process.env.ENGINE || 'chrome';
 const mode = process.env.MODE || 'classic';
 const output = '.test-results/'+engine+'-'+mode+(process.env.PHONE?'-phone':'');
 await mkdir(output,{ recursive:true });
-const server=serve(0);
+// Exercise the exact directory that the Git integration publishes. A
+// successful standalone build alone doesn't guarantee a playable site.
+const { outputDirectory } = JSON.parse(await readFile('vercel.json','utf8'));
+const site = new URL('../'+outputDirectory+'/',import.meta.url);
+assert.match(await readFile(new URL('index.html',site),'utf8'),/src="\.\/game\.js"/);
+const server=serve(0,process.env.SOURCE ? undefined : site);
 await once(server,'listening');
 const url='http://127.0.0.1:'+server.address().port+'/';
 const offline=pathToFileURL('dist/The Martinsburgers.html').href;
